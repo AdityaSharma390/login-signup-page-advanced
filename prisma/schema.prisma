@@ -1,0 +1,36 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id                      String         @id @default(uuid())
+  fullName                String
+  email                   String         @unique
+  passwordHash            String
+  avatar                  String?
+  isVerified              Boolean        @default(false)
+  verificationToken       String?        @unique
+  verificationTokenExpiry DateTime?
+  resetToken              String?        @unique
+  resetTokenExpiry        DateTime?
+  loginAttempts           Int            @default(0)
+  lockoutUntil            DateTime?
+  createdAt               DateTime       @default(now())
+  updatedAt               DateTime       @updatedAt
+  loginHistory            LoginHistory[]
+}
+
+model LoginHistory {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ipAddress String
+  userAgent String?
+  status    String   // SUCCESS, FAILED
+  timestamp DateTime @default(now())
+}
